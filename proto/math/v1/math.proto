@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package math.v1;
+
+option go_package = "github.com/joefazee/grpcmath/gen/math/v1;mathv1";
+
+enum Operation {
+  OPERATION_UNSPECIFIED = 0;
+  OPERATION_ADD = 1;
+  OPERATION_SUBTRACT = 2;
+  OPERATION_MULTIPLY = 3;
+  OPERATION_DIVIDE = 4;
+}
+
+message CalculateRequest {
+  Operation operation = 1;
+  int64 a = 2;
+  int64 b = 3;
+}
+
+message CalculateResponse {
+  int64 result = 1;
+}
