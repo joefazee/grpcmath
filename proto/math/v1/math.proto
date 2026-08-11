@@ -21,3 +21,7 @@ message CalculateRequest {
 message CalculateResponse {
   int64 result = 1;
 }
+
+service MathService {
+  rpc Calculate(CalculateRequest) returns (CalculateResponse);
+}
