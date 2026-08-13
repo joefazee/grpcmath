@@ -13,9 +13,13 @@ enum Operation {
 }
 
 message CalculateRequest {
+  reserved 5;
+  reserved "comment";
+
   Operation operation = 1;
   int64 a = 2;
   int64 b = 3;
+  optional string note = 4;
 }
 
 message CalculateResponse {

@@ -13,6 +13,7 @@ func main() {
 		Operation: mathv1.Operation_OPERATION_ADD,
 		A:         10,
 		B:         20,
+		Note:      new("first call"),
 	}
 
 	wire, err := proto.Marshal(request)
@@ -31,4 +32,10 @@ func main() {
 	fmt.Printf("protobuf (%d bytes): %x\n", len(wire), wire)
 	fmt.Printf("JSON (%d bytes): %s\n", len(jsonData), jsonData)
 	fmt.Println("decoded:", decoded.GetOperation(), decoded.GetA(), decoded.GetB())
+
+	var old mathv1.CalculateRequest
+	if err := proto.Unmarshal([]byte{0x08, 0x01, 0x10, 0x0a, 0x18, 0x14}, &old); err != nil {
+		panic(err)
+	}
+	fmt.Println("old message has note:", old.Note != nil)
 }

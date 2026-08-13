@@ -81,6 +81,7 @@ type CalculateRequest struct {
 	Operation     Operation              `protobuf:"varint,1,opt,name=operation,proto3,enum=math.v1.Operation" json:"operation,omitempty"`
 	A             int64                  `protobuf:"varint,2,opt,name=a,proto3" json:"a,omitempty"`
 	B             int64                  `protobuf:"varint,3,opt,name=b,proto3" json:"b,omitempty"`
+	Note          *string                `protobuf:"bytes,4,opt,name=note,proto3,oneof" json:"note,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -136,6 +137,13 @@ func (x *CalculateRequest) GetB() int64 {
 	return 0
 }
 
+func (x *CalculateRequest) GetNote() string {
+	if x != nil && x.Note != nil {
+		return *x.Note
+	}
+	return ""
+}
+
 type CalculateResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Result        int64                  `protobuf:"varint,1,opt,name=result,proto3" json:"result,omitempty"`
@@ -184,11 +192,13 @@ var File_math_v1_math_proto protoreflect.FileDescriptor
 
 const file_math_v1_math_proto_rawDesc = "" +
 	"\n" +
-	"\x12math/v1/math.proto\x12\amath.v1\"`\n" +
+	"\x12math/v1/math.proto\x12\amath.v1\"\x91\x01\n" +
 	"\x10CalculateRequest\x120\n" +
 	"\toperation\x18\x01 \x01(\x0e2\x12.math.v1.OperationR\toperation\x12\f\n" +
 	"\x01a\x18\x02 \x01(\x03R\x01a\x12\f\n" +
-	"\x01b\x18\x03 \x01(\x03R\x01b\"+\n" +
+	"\x01b\x18\x03 \x01(\x03R\x01b\x12\x17\n" +
+	"\x04note\x18\x04 \x01(\tH\x00R\x04note\x88\x01\x01B\a\n" +
+	"\x05_noteJ\x04\b\x05\x10\x06R\acomment\"+\n" +
 	"\x11CalculateResponse\x12\x16\n" +
 	"\x06result\x18\x01 \x01(\x03R\x06result*\x7f\n" +
 	"\tOperation\x12\x19\n" +
@@ -235,6 +245,7 @@ func file_math_v1_math_proto_init() {
 	if File_math_v1_math_proto != nil {
 		return
 	}
+	file_math_v1_math_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
