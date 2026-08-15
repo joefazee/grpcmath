@@ -2,9 +2,10 @@ package mathserver
 
 import (
 	"context"
-	"fmt"
 
 	mathv1 "github.com/joefazee/grpcmath/gen/math/v1"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type Service struct {
@@ -16,6 +17,8 @@ var _ mathv1.MathServiceServer = (*Service)(nil)
 func (s *Service) Calculate(_ context.Context, request *mathv1.CalculateRequest) (*mathv1.CalculateResponse, error) {
 	var result int64
 	switch request.GetOperation() {
+	case mathv1.Operation_OPERATION_UNSPECIFIED:
+		return nil, status.Error(codes.InvalidArgument, "operation is required")
 	case mathv1.Operation_OPERATION_ADD:
 		result = request.GetA() + request.GetB()
 	case mathv1.Operation_OPERATION_SUBTRACT:
@@ -24,11 +27,11 @@ func (s *Service) Calculate(_ context.Context, request *mathv1.CalculateRequest)
 		result = request.GetA() * request.GetB()
 	case mathv1.Operation_OPERATION_DIVIDE:
 		if request.GetB() == 0 {
-			return nil, fmt.Errorf("division by zero")
+			return nil, status.Error(codes.InvalidArgument, "cannot divide by zero")
 		}
 		result = request.GetA() / request.GetB()
 	default:
-		return nil, fmt.Errorf("unsupported operation %s", request.GetOperation())
+		return nil, status.Errorf(codes.Unimplemented, "unsupported operation %d", request.GetOperation())
 	}
 	return &mathv1.CalculateResponse{Result: result}, nil
 }

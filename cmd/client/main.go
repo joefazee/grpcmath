@@ -9,6 +9,7 @@ import (
 	mathv1 "github.com/joefazee/grpcmath/gen/math/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 )
 
 func main() {
@@ -22,15 +23,18 @@ func main() {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	for operation := mathv1.Operation_OPERATION_ADD; operation <= mathv1.Operation_OPERATION_DIVIDE; operation++ {
-		response, err := client.Calculate(ctx, &mathv1.CalculateRequest{
-			Operation: operation,
-			A:         20,
-			B:         5,
-		})
+	for _, request := range []*mathv1.CalculateRequest{
+		{Operation: mathv1.Operation_OPERATION_ADD, A: 20, B: 5},
+		{Operation: mathv1.Operation_OPERATION_UNSPECIFIED},
+		{Operation: mathv1.Operation_OPERATION_DIVIDE, A: 20},
+		{Operation: mathv1.Operation(99)},
+	} {
+		response, err := client.Calculate(ctx, request)
 		if err != nil {
-			log.Fatal(err)
+			problem := status.Convert(err)
+			fmt.Printf("%s: %s: %s\n", request.GetOperation(), problem.Code(), problem.Message())
+			continue
 		}
-		fmt.Printf("%s = %d\n", operation, response.GetResult())
+		fmt.Printf("%s = %d\n", request.GetOperation(), response.GetResult())
 	}
 }
