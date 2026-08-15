@@ -14,7 +14,12 @@ type Service struct {
 
 var _ mathv1.MathServiceServer = (*Service)(nil)
 
-func (s *Service) Calculate(_ context.Context, request *mathv1.CalculateRequest) (*mathv1.CalculateResponse, error) {
+func (s *Service) Calculate(ctx context.Context, request *mathv1.CalculateRequest) (*mathv1.CalculateResponse, error) {
+	if request.GetNote() == "wait" {
+		<-ctx.Done()
+		return nil, status.FromContextError(ctx.Err()).Err()
+	}
+
 	var result int64
 	switch request.GetOperation() {
 	case mathv1.Operation_OPERATION_UNSPECIFIED:

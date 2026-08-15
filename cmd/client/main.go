@@ -37,4 +37,9 @@ func main() {
 		}
 		fmt.Printf("%s = %d\n", request.GetOperation(), response.GetResult())
 	}
+
+	deadline, cancelDeadline := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancelDeadline()
+	_, err = client.Calculate(deadline, &mathv1.CalculateRequest{Note: new("wait")})
+	fmt.Println("slow call:", status.Code(err))
 }
