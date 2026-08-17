@@ -26,6 +26,15 @@ message CalculateResponse {
   int64 result = 1;
 }
 
+message CountRequest {
+  int32 end = 1;
+}
+
+message CountResponse {
+  int32 number = 1;
+}
+
 service MathService {
   rpc Calculate(CalculateRequest) returns (CalculateResponse);
+  rpc Count(CountRequest) returns (stream CountResponse);
 }

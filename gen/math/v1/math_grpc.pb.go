@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	MathService_Calculate_FullMethodName = "/math.v1.MathService/Calculate"
+	MathService_Count_FullMethodName     = "/math.v1.MathService/Count"
 )
 
 // MathServiceClient is the client API for MathService service.
@@ -27,6 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type MathServiceClient interface {
 	Calculate(ctx context.Context, in *CalculateRequest, opts ...grpc.CallOption) (*CalculateResponse, error)
+	Count(ctx context.Context, in *CountRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[CountResponse], error)
 }
 
 type mathServiceClient struct {
@@ -47,11 +49,31 @@ func (c *mathServiceClient) Calculate(ctx context.Context, in *CalculateRequest,
 	return out, nil
 }
 
+func (c *mathServiceClient) Count(ctx context.Context, in *CountRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[CountResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &MathService_ServiceDesc.Streams[0], MathService_Count_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[CountRequest, CountResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MathService_CountClient = grpc.ServerStreamingClient[CountResponse]
+
 // MathServiceServer is the server API for MathService service.
 // All implementations must embed UnimplementedMathServiceServer
 // for forward compatibility.
 type MathServiceServer interface {
 	Calculate(context.Context, *CalculateRequest) (*CalculateResponse, error)
+	Count(*CountRequest, grpc.ServerStreamingServer[CountResponse]) error
 	mustEmbedUnimplementedMathServiceServer()
 }
 
@@ -64,6 +86,9 @@ type UnimplementedMathServiceServer struct{}
 
 func (UnimplementedMathServiceServer) Calculate(context.Context, *CalculateRequest) (*CalculateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Calculate not implemented")
+}
+func (UnimplementedMathServiceServer) Count(*CountRequest, grpc.ServerStreamingServer[CountResponse]) error {
+	return status.Error(codes.Unimplemented, "method Count not implemented")
 }
 func (UnimplementedMathServiceServer) mustEmbedUnimplementedMathServiceServer() {}
 func (UnimplementedMathServiceServer) testEmbeddedByValue()                     {}
@@ -104,6 +129,17 @@ func _MathService_Calculate_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MathService_Count_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(CountRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(MathServiceServer).Count(m, &grpc.GenericServerStream[CountRequest, CountResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MathService_CountServer = grpc.ServerStreamingServer[CountResponse]
+
 // MathService_ServiceDesc is the grpc.ServiceDesc for MathService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -116,6 +152,12 @@ var MathService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _MathService_Calculate_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "Count",
+			Handler:       _MathService_Count_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "math/v1/math.proto",
 }

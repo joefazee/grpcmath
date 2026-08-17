@@ -4,6 +4,7 @@ import (
 	"context"
 
 	mathv1 "github.com/joefazee/grpcmath/gen/math/v1"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -39,4 +40,19 @@ func (s *Service) Calculate(ctx context.Context, request *mathv1.CalculateReques
 		return nil, status.Errorf(codes.Unimplemented, "unsupported operation %d", request.GetOperation())
 	}
 	return &mathv1.CalculateResponse{Result: result}, nil
+}
+
+func (s *Service) Count(request *mathv1.CountRequest, stream grpc.ServerStreamingServer[mathv1.CountResponse]) error {
+	if request.GetEnd() < 1 {
+		return status.Error(codes.InvalidArgument, "end must be positive")
+	}
+	for number := int32(1); number <= request.GetEnd(); number++ {
+		if err := stream.Context().Err(); err != nil {
+			return status.FromContextError(err).Err()
+		}
+		if err := stream.Send(&mathv1.CountResponse{Number: number}); err != nil {
+			return err
+		}
+	}
+	return nil
 }

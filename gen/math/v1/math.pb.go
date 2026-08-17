@@ -188,6 +188,94 @@ func (x *CalculateResponse) GetResult() int64 {
 	return 0
 }
 
+type CountRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	End           int32                  `protobuf:"varint,1,opt,name=end,proto3" json:"end,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CountRequest) Reset() {
+	*x = CountRequest{}
+	mi := &file_math_v1_math_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CountRequest) ProtoMessage() {}
+
+func (x *CountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_math_v1_math_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CountRequest.ProtoReflect.Descriptor instead.
+func (*CountRequest) Descriptor() ([]byte, []int) {
+	return file_math_v1_math_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CountRequest) GetEnd() int32 {
+	if x != nil {
+		return x.End
+	}
+	return 0
+}
+
+type CountResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Number        int32                  `protobuf:"varint,1,opt,name=number,proto3" json:"number,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CountResponse) Reset() {
+	*x = CountResponse{}
+	mi := &file_math_v1_math_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CountResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CountResponse) ProtoMessage() {}
+
+func (x *CountResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_math_v1_math_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CountResponse.ProtoReflect.Descriptor instead.
+func (*CountResponse) Descriptor() ([]byte, []int) {
+	return file_math_v1_math_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CountResponse) GetNumber() int32 {
+	if x != nil {
+		return x.Number
+	}
+	return 0
+}
+
 var File_math_v1_math_proto protoreflect.FileDescriptor
 
 const file_math_v1_math_proto_rawDesc = "" +
@@ -200,15 +288,20 @@ const file_math_v1_math_proto_rawDesc = "" +
 	"\x04note\x18\x04 \x01(\tH\x00R\x04note\x88\x01\x01B\a\n" +
 	"\x05_noteJ\x04\b\x05\x10\x06R\acomment\"+\n" +
 	"\x11CalculateResponse\x12\x16\n" +
-	"\x06result\x18\x01 \x01(\x03R\x06result*\x7f\n" +
+	"\x06result\x18\x01 \x01(\x03R\x06result\" \n" +
+	"\fCountRequest\x12\x10\n" +
+	"\x03end\x18\x01 \x01(\x05R\x03end\"'\n" +
+	"\rCountResponse\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\x05R\x06number*\x7f\n" +
 	"\tOperation\x12\x19\n" +
 	"\x15OPERATION_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rOPERATION_ADD\x10\x01\x12\x16\n" +
 	"\x12OPERATION_SUBTRACT\x10\x02\x12\x16\n" +
 	"\x12OPERATION_MULTIPLY\x10\x03\x12\x14\n" +
-	"\x10OPERATION_DIVIDE\x10\x042Q\n" +
+	"\x10OPERATION_DIVIDE\x10\x042\x8b\x01\n" +
 	"\vMathService\x12B\n" +
-	"\tCalculate\x12\x19.math.v1.CalculateRequest\x1a\x1a.math.v1.CalculateResponseB1Z/github.com/joefazee/grpcmath/gen/math/v1;mathv1b\x06proto3"
+	"\tCalculate\x12\x19.math.v1.CalculateRequest\x1a\x1a.math.v1.CalculateResponse\x128\n" +
+	"\x05Count\x12\x15.math.v1.CountRequest\x1a\x16.math.v1.CountResponse0\x01B1Z/github.com/joefazee/grpcmath/gen/math/v1;mathv1b\x06proto3"
 
 var (
 	file_math_v1_math_proto_rawDescOnce sync.Once
@@ -223,18 +316,22 @@ func file_math_v1_math_proto_rawDescGZIP() []byte {
 }
 
 var file_math_v1_math_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_math_v1_math_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_math_v1_math_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_math_v1_math_proto_goTypes = []any{
 	(Operation)(0),            // 0: math.v1.Operation
 	(*CalculateRequest)(nil),  // 1: math.v1.CalculateRequest
 	(*CalculateResponse)(nil), // 2: math.v1.CalculateResponse
+	(*CountRequest)(nil),      // 3: math.v1.CountRequest
+	(*CountResponse)(nil),     // 4: math.v1.CountResponse
 }
 var file_math_v1_math_proto_depIdxs = []int32{
 	0, // 0: math.v1.CalculateRequest.operation:type_name -> math.v1.Operation
 	1, // 1: math.v1.MathService.Calculate:input_type -> math.v1.CalculateRequest
-	2, // 2: math.v1.MathService.Calculate:output_type -> math.v1.CalculateResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
+	3, // 2: math.v1.MathService.Count:input_type -> math.v1.CountRequest
+	2, // 3: math.v1.MathService.Calculate:output_type -> math.v1.CalculateResponse
+	4, // 4: math.v1.MathService.Count:output_type -> math.v1.CountResponse
+	3, // [3:5] is the sub-list for method output_type
+	1, // [1:3] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
@@ -252,7 +349,7 @@ func file_math_v1_math_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_math_v1_math_proto_rawDesc), len(file_math_v1_math_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   2,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
