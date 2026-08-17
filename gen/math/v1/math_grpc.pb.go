@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	MathService_Calculate_FullMethodName = "/math.v1.MathService/Calculate"
 	MathService_Count_FullMethodName     = "/math.v1.MathService/Count"
+	MathService_Average_FullMethodName   = "/math.v1.MathService/Average"
 )
 
 // MathServiceClient is the client API for MathService service.
@@ -29,6 +30,7 @@ const (
 type MathServiceClient interface {
 	Calculate(ctx context.Context, in *CalculateRequest, opts ...grpc.CallOption) (*CalculateResponse, error)
 	Count(ctx context.Context, in *CountRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[CountResponse], error)
+	Average(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[Number, AverageResponse], error)
 }
 
 type mathServiceClient struct {
@@ -68,12 +70,26 @@ func (c *mathServiceClient) Count(ctx context.Context, in *CountRequest, opts ..
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type MathService_CountClient = grpc.ServerStreamingClient[CountResponse]
 
+func (c *mathServiceClient) Average(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[Number, AverageResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &MathService_ServiceDesc.Streams[1], MathService_Average_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[Number, AverageResponse]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MathService_AverageClient = grpc.ClientStreamingClient[Number, AverageResponse]
+
 // MathServiceServer is the server API for MathService service.
 // All implementations must embed UnimplementedMathServiceServer
 // for forward compatibility.
 type MathServiceServer interface {
 	Calculate(context.Context, *CalculateRequest) (*CalculateResponse, error)
 	Count(*CountRequest, grpc.ServerStreamingServer[CountResponse]) error
+	Average(grpc.ClientStreamingServer[Number, AverageResponse]) error
 	mustEmbedUnimplementedMathServiceServer()
 }
 
@@ -89,6 +105,9 @@ func (UnimplementedMathServiceServer) Calculate(context.Context, *CalculateReque
 }
 func (UnimplementedMathServiceServer) Count(*CountRequest, grpc.ServerStreamingServer[CountResponse]) error {
 	return status.Error(codes.Unimplemented, "method Count not implemented")
+}
+func (UnimplementedMathServiceServer) Average(grpc.ClientStreamingServer[Number, AverageResponse]) error {
+	return status.Error(codes.Unimplemented, "method Average not implemented")
 }
 func (UnimplementedMathServiceServer) mustEmbedUnimplementedMathServiceServer() {}
 func (UnimplementedMathServiceServer) testEmbeddedByValue()                     {}
@@ -140,6 +159,13 @@ func _MathService_Count_Handler(srv interface{}, stream grpc.ServerStream) error
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type MathService_CountServer = grpc.ServerStreamingServer[CountResponse]
 
+func _MathService_Average_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(MathServiceServer).Average(&grpc.GenericServerStream[Number, AverageResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MathService_AverageServer = grpc.ClientStreamingServer[Number, AverageResponse]
+
 // MathService_ServiceDesc is the grpc.ServiceDesc for MathService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -157,6 +183,11 @@ var MathService_ServiceDesc = grpc.ServiceDesc{
 			StreamName:    "Count",
 			Handler:       _MathService_Count_Handler,
 			ServerStreams: true,
+		},
+		{
+			StreamName:    "Average",
+			Handler:       _MathService_Average_Handler,
+			ClientStreams: true,
 		},
 	},
 	Metadata: "math/v1/math.proto",

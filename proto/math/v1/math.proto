@@ -34,7 +34,16 @@ message CountResponse {
   int32 number = 1;
 }
 
+message Number {
+  double value = 1;
+}
+
+message AverageResponse {
+  double result = 1;
+}
+
 service MathService {
   rpc Calculate(CalculateRequest) returns (CalculateResponse);
   rpc Count(CountRequest) returns (stream CountResponse);
+  rpc Average(stream Number) returns (AverageResponse);
 }

@@ -2,6 +2,7 @@ package mathserver
 
 import (
 	"context"
+	"io"
 
 	mathv1 "github.com/joefazee/grpcmath/gen/math/v1"
 	"google.golang.org/grpc"
@@ -55,4 +56,23 @@ func (s *Service) Count(request *mathv1.CountRequest, stream grpc.ServerStreamin
 		}
 	}
 	return nil
+}
+
+func (s *Service) Average(stream grpc.ClientStreamingServer[mathv1.Number, mathv1.AverageResponse]) error {
+	var total float64
+	var count int
+	for {
+		number, err := stream.Recv()
+		if err == io.EOF {
+			if count == 0 {
+				return status.Error(codes.InvalidArgument, "send at least one number")
+			}
+			return stream.SendAndClose(&mathv1.AverageResponse{Result: total / float64(count)})
+		}
+		if err != nil {
+			return err
+		}
+		total += number.GetValue()
+		count++
+	}
 }
