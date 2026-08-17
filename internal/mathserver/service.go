@@ -76,3 +76,22 @@ func (s *Service) Average(stream grpc.ClientStreamingServer[mathv1.Number, mathv
 		count++
 	}
 }
+
+func (s *Service) CalculateMany(stream grpc.BidiStreamingServer[mathv1.CalculateRequest, mathv1.CalculateResponse]) error {
+	for {
+		request, err := stream.Recv()
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		response, err := s.Calculate(stream.Context(), request)
+		if err != nil {
+			return err
+		}
+		if err := stream.Send(response); err != nil {
+			return err
+		}
+	}
+}

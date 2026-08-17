@@ -19,9 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MathService_Calculate_FullMethodName = "/math.v1.MathService/Calculate"
-	MathService_Count_FullMethodName     = "/math.v1.MathService/Count"
-	MathService_Average_FullMethodName   = "/math.v1.MathService/Average"
+	MathService_Calculate_FullMethodName     = "/math.v1.MathService/Calculate"
+	MathService_Count_FullMethodName         = "/math.v1.MathService/Count"
+	MathService_Average_FullMethodName       = "/math.v1.MathService/Average"
+	MathService_CalculateMany_FullMethodName = "/math.v1.MathService/CalculateMany"
 )
 
 // MathServiceClient is the client API for MathService service.
@@ -31,6 +32,7 @@ type MathServiceClient interface {
 	Calculate(ctx context.Context, in *CalculateRequest, opts ...grpc.CallOption) (*CalculateResponse, error)
 	Count(ctx context.Context, in *CountRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[CountResponse], error)
 	Average(ctx context.Context, opts ...grpc.CallOption) (grpc.ClientStreamingClient[Number, AverageResponse], error)
+	CalculateMany(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[CalculateRequest, CalculateResponse], error)
 }
 
 type mathServiceClient struct {
@@ -83,6 +85,19 @@ func (c *mathServiceClient) Average(ctx context.Context, opts ...grpc.CallOption
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type MathService_AverageClient = grpc.ClientStreamingClient[Number, AverageResponse]
 
+func (c *mathServiceClient) CalculateMany(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[CalculateRequest, CalculateResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &MathService_ServiceDesc.Streams[2], MathService_CalculateMany_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[CalculateRequest, CalculateResponse]{ClientStream: stream}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MathService_CalculateManyClient = grpc.BidiStreamingClient[CalculateRequest, CalculateResponse]
+
 // MathServiceServer is the server API for MathService service.
 // All implementations must embed UnimplementedMathServiceServer
 // for forward compatibility.
@@ -90,6 +105,7 @@ type MathServiceServer interface {
 	Calculate(context.Context, *CalculateRequest) (*CalculateResponse, error)
 	Count(*CountRequest, grpc.ServerStreamingServer[CountResponse]) error
 	Average(grpc.ClientStreamingServer[Number, AverageResponse]) error
+	CalculateMany(grpc.BidiStreamingServer[CalculateRequest, CalculateResponse]) error
 	mustEmbedUnimplementedMathServiceServer()
 }
 
@@ -108,6 +124,9 @@ func (UnimplementedMathServiceServer) Count(*CountRequest, grpc.ServerStreamingS
 }
 func (UnimplementedMathServiceServer) Average(grpc.ClientStreamingServer[Number, AverageResponse]) error {
 	return status.Error(codes.Unimplemented, "method Average not implemented")
+}
+func (UnimplementedMathServiceServer) CalculateMany(grpc.BidiStreamingServer[CalculateRequest, CalculateResponse]) error {
+	return status.Error(codes.Unimplemented, "method CalculateMany not implemented")
 }
 func (UnimplementedMathServiceServer) mustEmbedUnimplementedMathServiceServer() {}
 func (UnimplementedMathServiceServer) testEmbeddedByValue()                     {}
@@ -166,6 +185,13 @@ func _MathService_Average_Handler(srv interface{}, stream grpc.ServerStream) err
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type MathService_AverageServer = grpc.ClientStreamingServer[Number, AverageResponse]
 
+func _MathService_CalculateMany_Handler(srv interface{}, stream grpc.ServerStream) error {
+	return srv.(MathServiceServer).CalculateMany(&grpc.GenericServerStream[CalculateRequest, CalculateResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type MathService_CalculateManyServer = grpc.BidiStreamingServer[CalculateRequest, CalculateResponse]
+
 // MathService_ServiceDesc is the grpc.ServiceDesc for MathService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -187,6 +213,12 @@ var MathService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "Average",
 			Handler:       _MathService_Average_Handler,
+			ClientStreams: true,
+		},
+		{
+			StreamName:    "CalculateMany",
+			Handler:       _MathService_CalculateMany_Handler,
+			ServerStreams: true,
 			ClientStreams: true,
 		},
 	},

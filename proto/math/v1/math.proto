@@ -46,4 +46,5 @@ service MathService {
   rpc Calculate(CalculateRequest) returns (CalculateResponse);
   rpc Count(CountRequest) returns (stream CountResponse);
   rpc Average(stream Number) returns (AverageResponse);
+  rpc CalculateMany(stream CalculateRequest) returns (stream CalculateResponse);
 }

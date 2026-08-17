@@ -390,11 +390,12 @@ const file_math_v1_math_proto_rawDesc = "" +
 	"\rOPERATION_ADD\x10\x01\x12\x16\n" +
 	"\x12OPERATION_SUBTRACT\x10\x02\x12\x16\n" +
 	"\x12OPERATION_MULTIPLY\x10\x03\x12\x14\n" +
-	"\x10OPERATION_DIVIDE\x10\x042\xc3\x01\n" +
+	"\x10OPERATION_DIVIDE\x10\x042\x8f\x02\n" +
 	"\vMathService\x12B\n" +
 	"\tCalculate\x12\x19.math.v1.CalculateRequest\x1a\x1a.math.v1.CalculateResponse\x128\n" +
 	"\x05Count\x12\x15.math.v1.CountRequest\x1a\x16.math.v1.CountResponse0\x01\x126\n" +
-	"\aAverage\x12\x0f.math.v1.Number\x1a\x18.math.v1.AverageResponse(\x01B1Z/github.com/joefazee/grpcmath/gen/math/v1;mathv1b\x06proto3"
+	"\aAverage\x12\x0f.math.v1.Number\x1a\x18.math.v1.AverageResponse(\x01\x12J\n" +
+	"\rCalculateMany\x12\x19.math.v1.CalculateRequest\x1a\x1a.math.v1.CalculateResponse(\x010\x01B1Z/github.com/joefazee/grpcmath/gen/math/v1;mathv1b\x06proto3"
 
 var (
 	file_math_v1_math_proto_rawDescOnce sync.Once
@@ -424,11 +425,13 @@ var file_math_v1_math_proto_depIdxs = []int32{
 	1, // 1: math.v1.MathService.Calculate:input_type -> math.v1.CalculateRequest
 	3, // 2: math.v1.MathService.Count:input_type -> math.v1.CountRequest
 	5, // 3: math.v1.MathService.Average:input_type -> math.v1.Number
-	2, // 4: math.v1.MathService.Calculate:output_type -> math.v1.CalculateResponse
-	4, // 5: math.v1.MathService.Count:output_type -> math.v1.CountResponse
-	6, // 6: math.v1.MathService.Average:output_type -> math.v1.AverageResponse
-	4, // [4:7] is the sub-list for method output_type
-	1, // [1:4] is the sub-list for method input_type
+	1, // 4: math.v1.MathService.CalculateMany:input_type -> math.v1.CalculateRequest
+	2, // 5: math.v1.MathService.Calculate:output_type -> math.v1.CalculateResponse
+	4, // 6: math.v1.MathService.Count:output_type -> math.v1.CountResponse
+	6, // 7: math.v1.MathService.Average:output_type -> math.v1.AverageResponse
+	2, // 8: math.v1.MathService.CalculateMany:output_type -> math.v1.CalculateResponse
+	5, // [5:9] is the sub-list for method output_type
+	1, // [1:5] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name
 	1, // [1:1] is the sub-list for extension extendee
 	0, // [0:1] is the sub-list for field type_name
