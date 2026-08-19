@@ -9,6 +9,7 @@ import (
 	mathv1 "github.com/joefazee/grpcmath/gen/math/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
@@ -23,6 +24,7 @@ func main() {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
+	ctx = metadata.AppendToOutgoingContext(ctx, "request-id", "req-1")
 	for _, request := range []*mathv1.CalculateRequest{
 		{Operation: mathv1.Operation_OPERATION_ADD, A: 20, B: 5},
 		{Operation: mathv1.Operation_OPERATION_UNSPECIFIED},
@@ -38,7 +40,7 @@ func main() {
 		fmt.Printf("%s = %d\n", request.GetOperation(), response.GetResult())
 	}
 
-	deadline, cancelDeadline := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	deadline, cancelDeadline := context.WithTimeout(ctx, 50*time.Millisecond)
 	defer cancelDeadline()
 	_, err = client.Calculate(deadline, &mathv1.CalculateRequest{Note: new("wait")})
 	fmt.Println("slow call:", status.Code(err))
