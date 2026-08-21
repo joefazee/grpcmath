@@ -2,6 +2,7 @@ package mathserver_test
 
 import (
 	"context"
+	"io"
 	"net"
 	"testing"
 
@@ -57,5 +58,35 @@ func TestCalculateError(t *testing.T) {
 	_, err := client.Calculate(context.Background(), &mathv1.CalculateRequest{})
 	if status.Code(err) != codes.InvalidArgument {
 		t.Fatalf("got %v, want InvalidArgument", err)
+	}
+}
+
+func TestCount(t *testing.T) {
+	client := newClient(t)
+	stream, err := client.Count(context.Background(), &mathv1.CountRequest{End: 3})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for want := int32(1); want <= 3; want++ {
+		response, err := stream.Recv()
+		if err != nil || response.GetNumber() != want {
+			t.Fatalf("got (%v, %v), want (%d, nil)", response, err, want)
+		}
+	}
+	if _, err := stream.Recv(); err != io.EOF {
+		t.Fatalf("got %v, want EOF", err)
+	}
+}
+
+func TestCountCancellation(t *testing.T) {
+	client := newClient(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	stream, err := client.Count(ctx, &mathv1.CountRequest{End: 100})
+	if err == nil {
+		_, err = stream.Recv()
+	}
+	if status.Code(err) != codes.Canceled {
+		t.Fatalf("got %v, want Canceled", err)
 	}
 }
